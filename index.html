@@ -6,7 +6,7 @@
 <title>Studio Cão Itupeva · Banho, tosa e hospedagem de cães</title>
 <meta name="description" content="Banho, tosa e hospedagem para cães na Vila São João, em Itupeva/SP. Nota 4,9 no Google. Agende pelo WhatsApp (11) 97317-5787.">
 <meta name="theme-color" content="#F3EDE2">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="only light">
 <meta property="og:title" content="Studio Cão Itupeva">
 <meta property="og:description" content="Banho, tosa e hospedagem para cães em Itupeva/SP. Agende pelo WhatsApp.">
 <meta property="og:image" content="img/jardim.jpg">
@@ -39,6 +39,7 @@
 }
 
 :root {
+  color-scheme: only light;
   --papel: #F3EDE2;
   --papel-2: #E9E0D0;
   --papel-3: #FBF8F2;
@@ -231,6 +232,11 @@ legend { padding: 0; }
   transform: rotate(-7deg);
   transform-origin: 22% 50%;
   filter: drop-shadow(0 12px 14px rgba(29, 26, 21, 0.28)) drop-shadow(0 2px 2px rgba(29, 26, 21, 0.25));
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .osso text {
   font-family: var(--fonte);
@@ -388,6 +394,25 @@ legend { padding: 0; }
 .painel .foto-servico > * { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--borda); }
 
 .envio { margin-top: 14px; display: grid; gap: 14px; justify-items: start; max-width: 460px; }
+.quando { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
+.quando label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; color: var(--tinta-2); }
+.quando input {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinta);
+  min-height: 48px;
+  min-width: 170px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--papel);
+  box-shadow: 0 0 0 1px var(--linha) inset;
+  transition: box-shadow 150ms ease;
+}
+.quando input:focus { outline: none; box-shadow: 0 0 0 2px var(--tijolo) inset; }
+.noites { display: flex; align-items: center; min-height: 48px; font-size: 15px; font-weight: 700; color: var(--tijolo); }
+.noites:empty { display: none; }
 .balao {
   position: relative;
   padding: 14px 16px 16px;
@@ -668,6 +693,9 @@ legend { padding: 0; }
           <ul class="detalhes" data-preencher="Detalhes do banho (um item por linha: &lt;li&gt;…&lt;/li&gt;)"></ul>
           <p class="preco" data-preencher="Preço do banho (ex.: a partir de R$ …)"></p>
           <div class="envio">
+            <div class="quando">
+              <label>Melhor dia <input type="date" data-dia="banho"></label>
+            </div>
             <p class="balao"><small>Mensagem que vai para o WhatsApp</small><span data-previa="banho">Olá, Studio Cão! Vim pelo site e quero agendar um banho para o meu cão.</span></p>
             <a class="botao botao--whats" data-whats="banho" href="https://wa.me/5511973175787?text=Ol%C3%A1%2C%20Studio%20C%C3%A3o!%20Vim%20pelo%20site%20e%20quero%20agendar%20um%20*banho*.%0ANome%20do%20c%C3%A3o%3A%0APorte%3A%0AMelhor%20dia%3A" target="_blank" rel="noopener">
               <svg width="20" height="20" aria-hidden="true"><use href="#i-whats"/></svg>
@@ -688,6 +716,9 @@ legend { padding: 0; }
           <ul class="detalhes" data-preencher="Tipos de tosa (um item por linha: &lt;li&gt;…&lt;/li&gt;)"></ul>
           <p class="preco" data-preencher="Preço da tosa (ex.: a partir de R$ …)"></p>
           <div class="envio">
+            <div class="quando">
+              <label>Melhor dia <input type="date" data-dia="tosa"></label>
+            </div>
             <p class="balao"><small>Mensagem que vai para o WhatsApp</small><span data-previa="tosa">Olá, Studio Cão! Vim pelo site e quero agendar uma tosa para o meu cão.</span></p>
             <a class="botao botao--whats" data-whats="tosa" href="https://wa.me/5511973175787?text=Ol%C3%A1%2C%20Studio%20C%C3%A3o!%20Vim%20pelo%20site%20e%20quero%20agendar%20uma%20*tosa*.%0ANome%20do%20c%C3%A3o%3A%0APorte%3A%0ATipo%20de%20tosa%3A%0AMelhor%20dia%3A" target="_blank" rel="noopener">
               <svg width="20" height="20" aria-hidden="true"><use href="#i-whats"/></svg>
@@ -708,6 +739,11 @@ legend { padding: 0; }
           <ul class="detalhes" data-preencher="Como funciona a hospedagem (um item por linha: &lt;li&gt;…&lt;/li&gt;)"></ul>
           <p class="preco" data-preencher="Preço da diária (ex.: R$ … por dia)"></p>
           <div class="envio">
+            <div class="quando">
+              <label>Entrada <input type="date" data-dia="entrada"></label>
+              <label>Saída <input type="date" data-dia="saida"></label>
+              <p class="noites" id="noites" aria-live="polite"></p>
+            </div>
             <p class="balao"><small>Mensagem que vai para o WhatsApp</small><span data-previa="hospedagem">Olá, Studio Cão! Vim pelo site e quero saber sobre hospedagem para o meu cão.</span></p>
             <a class="botao botao--whats" data-whats="hospedagem" href="https://wa.me/5511973175787?text=Ol%C3%A1%2C%20Studio%20C%C3%A3o!%20Vim%20pelo%20site%20e%20quero%20saber%20sobre%20*hospedagem*.%0ANome%20do%20c%C3%A3o%3A%0APorte%3A%0AData%20de%20entrada%3A%0AData%20de%20sa%C3%ADda%3A" target="_blank" rel="noopener">
               <svg width="20" height="20" aria-hidden="true"><use href="#i-whats"/></svg>
@@ -824,7 +860,22 @@ legend { padding: 0; }
   if (/[?&]preencher\b/.test(location.search)) doc.classList.add('preencher');
 
   /* ── Ficha do cão → plaquinha e mensagens do WhatsApp ── */
-  var estado = { nome: '', sexo: '', porte: '', servico: 'banho' };
+  var estado = { nome: '', sexo: '', porte: '', servico: 'banho', dias: { banho: '', tosa: '', entrada: '', saida: '' } };
+
+  function data(iso) {
+    if (!iso) return null;
+    var p = iso.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function dataTexto(iso) {
+    var d = data(iso);
+    return d ? d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
+  }
+  function noites() {
+    var a = data(estado.dias.entrada), b = data(estado.dias.saida);
+    if (!a || !b) return 0;
+    return Math.round((b - a) / 86400000);
+  }
   var ficha = document.getElementById('ficha');
   var plaquinha = document.getElementById('plaquinha');
   var osso = document.getElementById('osso');
@@ -849,9 +900,11 @@ legend { padding: 0; }
     var b = function (t) { return negrito ? '*' + t + '*' : t; };
     var oi = 'Olá, Studio Cão! Vim pelo site e ';
     var texto, extra = faltando();
-    if (tipo === 'banho') { texto = oi + 'quero agendar um ' + b('banho') + ' para ' + quem() + complemento() + '.'; extra.push('Melhor dia:'); }
-    else if (tipo === 'tosa') { texto = oi + 'quero agendar uma ' + b('tosa') + ' para ' + quem() + complemento() + '.'; extra.push('Tipo de tosa:', 'Melhor dia:'); }
-    else if (tipo === 'hospedagem') { texto = oi + 'quero saber sobre ' + b('hospedagem') + ' para ' + quem() + complemento() + '.'; extra.push('Data de entrada:', 'Data de saída:'); }
+    if (tipo === 'banho') { texto = oi + 'quero agendar um ' + b('banho') + ' para ' + quem() + complemento() + '.'; extra.push('Melhor dia:' + (estado.dias.banho ? ' ' + dataTexto(estado.dias.banho) : '')); }
+    else if (tipo === 'tosa') { texto = oi + 'quero agendar uma ' + b('tosa') + ' para ' + quem() + complemento() + '.'; extra.push('Tipo de tosa:', 'Melhor dia:' + (estado.dias.tosa ? ' ' + dataTexto(estado.dias.tosa) : '')); }
+    else if (tipo === 'hospedagem') { texto = oi + 'quero saber sobre ' + b('hospedagem') + ' para ' + quem() + complemento() + '.'; var n = noites();
+      extra.push('Data de entrada:' + (estado.dias.entrada ? ' ' + dataTexto(estado.dias.entrada) : ''),
+                 'Data de saída:' + (estado.dias.saida ? ' ' + dataTexto(estado.dias.saida) : '') + (n > 0 ? ' (' + n + (n === 1 ? ' noite)' : ' noites)') : '')); }
     else { texto = oi + 'quero agendar um horário para ' + quem() + complemento() + '.'; }
     return extra.length ? texto + '\n' + extra.join('\n') : texto;
   }
@@ -904,6 +957,29 @@ legend { padding: 0; }
     }
     atualizar();
   });
+  // Datas nos painéis de serviço
+  var hoje = new Date();
+  var hojeIso = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+  var campoEntrada = document.querySelector('[data-dia="entrada"]');
+  var campoSaida = document.querySelector('[data-dia="saida"]');
+  var textoNoites = document.getElementById('noites');
+  document.querySelectorAll('[data-dia]').forEach(function (campo) {
+    campo.min = hojeIso;
+    campo.addEventListener('input', function () {
+      estado.dias[campo.getAttribute('data-dia')] = campo.value;
+      if (campo === campoEntrada) {
+        campoSaida.min = campo.value || hojeIso;
+        if (campoSaida.value && campo.value && campoSaida.value < campo.value) { campoSaida.value = ''; estado.dias.saida = ''; }
+      }
+      var n = noites();
+      textoNoites.textContent = n > 0 ? n + (n === 1 ? ' noite' : ' noites') : '';
+      atualizar();
+    });
+  });
+
+  // Tocar na plaquinha faz ela balançar
+  osso.addEventListener('click', balancar);
+
   // Enter no campo do nome fecha o teclado em vez de enviar
   document.getElementById('nome').addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.blur(); });
 
