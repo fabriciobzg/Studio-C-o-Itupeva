@@ -2,6 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!--
+  SEGURANÇA. A política abaixo só deixa rodar o script desta página e só carrega as fontes do Google.
+  Ao mudar QUALQUER coisa no script do fim do arquivo, o hash 'sha256-…' tem que ser refeito,
+  senão o script para de rodar (o Chrome mostra o hash certo no Console, em vermelho). Ou rode no terminal:
+    { echo; sed -n '/^<script>$/,/^<\/script>$/p' index.html | sed '1d;$d'; } | openssl dgst -sha256 -binary | openssl base64
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MlbAAzo4ly93x4Tz2dl39MYoqTfAHCqfKWCZ5aBgPqI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio Cão Itupeva · Banho, tosa e hospedagem de cães</title>
 <meta name="description" content="Banho, tosa e hospedagem para cães na Vila São João, em Itupeva/SP. Nota 4,9 no Google. Agende pelo WhatsApp (11) 97317-5787.">
@@ -632,7 +640,7 @@ legend { padding: 0; }
         </div>
       </figure>
 
-      <form class="ficha entra" style="--d:140ms;--y:6px" id="ficha" onsubmit="return false">
+      <form class="ficha entra" style="--d:140ms;--y:6px" id="ficha">
         <div class="campo-nome">
           <label for="nome">Como o seu cão se chama?</label>
           <input id="nome" name="nome" type="text" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Ex.: Thor">
@@ -862,10 +870,12 @@ legend { padding: 0; }
   /* ── Ficha do cão → plaquinha e mensagens do WhatsApp ── */
   var estado = { nome: '', sexo: '', porte: '', servico: 'banho', dias: { banho: '', tosa: '', entrada: '', saida: '' } };
 
+  // Só aceita AAAA-MM-DD de uma data que existe; qualquer outra coisa vira "sem data"
   function data(iso) {
-    if (!iso) return null;
-    var p = iso.split('-');
-    return new Date(+p[0], +p[1] - 1, +p[2]);
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
   }
   function dataTexto(iso) {
     var d = data(iso);
@@ -945,7 +955,10 @@ legend { padding: 0; }
   ficha.addEventListener('input', function (e) {
     var alvo = e.target;
     if (alvo.name === 'nome') {
-      var v = alvo.value.replace(/\s+/g, ' ').trim();
+      // Tira caracteres invisíveis ou de controle (que invertem ou escondem texto) e limita a 20 letras
+      var v = alvo.value.replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
+        .replace(/\s+/g, ' ').trim();
+      v = Array.from(v).slice(0, 20).join('').trim();
       estado.nome = v ? v.charAt(0).toUpperCase() + v.slice(1) : '';
       gravar();
     } else if (alvo.name === 'sexo') {
@@ -959,17 +972,22 @@ legend { padding: 0; }
   });
   // Datas nos painéis de serviço
   var hoje = new Date();
-  var hojeIso = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  var hojeIso = iso(hoje);
+  var limiteIso = iso(new Date(hoje.getFullYear() + 2, hoje.getMonth(), hoje.getDate()));
+  function dataValida(v) { return data(v) && v >= hojeIso && v <= limiteIso ? v : ''; }
   var campoEntrada = document.querySelector('[data-dia="entrada"]');
   var campoSaida = document.querySelector('[data-dia="saida"]');
   var textoNoites = document.getElementById('noites');
   document.querySelectorAll('[data-dia]').forEach(function (campo) {
     campo.min = hojeIso;
+    campo.max = limiteIso;
     campo.addEventListener('input', function () {
-      estado.dias[campo.getAttribute('data-dia')] = campo.value;
+      var v = dataValida(campo.value);
+      estado.dias[campo.getAttribute('data-dia')] = v;
       if (campo === campoEntrada) {
-        campoSaida.min = campo.value || hojeIso;
-        if (campoSaida.value && campo.value && campoSaida.value < campo.value) { campoSaida.value = ''; estado.dias.saida = ''; }
+        campoSaida.min = v || hojeIso;
+        if (estado.dias.saida && v && estado.dias.saida < v) { campoSaida.value = ''; estado.dias.saida = ''; }
       }
       var n = noites();
       textoNoites.textContent = n > 0 ? n + (n === 1 ? ' noite' : ' noites') : '';
@@ -979,6 +997,9 @@ legend { padding: 0; }
 
   // Tocar na plaquinha faz ela balançar
   osso.addEventListener('click', balancar);
+
+  // A ficha nunca é enviada: tudo fica no navegador e vai só no link do WhatsApp
+  ficha.addEventListener('submit', function (e) { e.preventDefault(); });
 
   // Enter no campo do nome fecha o teclado em vez de enviar
   document.getElementById('nome').addEventListener('keydown', function (e) { if (e.key === 'Enter') e.target.blur(); });
